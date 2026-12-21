@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Koine Greek Flashcards (Firestick TV)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+--bg: #0f172a;
+--surface: #1e293b;
+--surface-front: #1e293b;
+--surface-back: #0f2e2e;
+--accent: #38bdf8;
+--accent-focus: #facc15;
+--text: #f8fafc;
+--muted: #94a3b8;
+--border: #334155;
+}
+
+* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+}
+
+body {
+background-color: var(--bg);
+color: var(--text);
+font-family: 'Inter', system-ui, -apple-system, sans-serif;
+height: 100vh;
+width: 100vw;
+overflow: hidden;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+padding: 28px 40px;
+}
+
+/* Top Status Bar */
+.header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+font-size: 1.4rem;
+color: var(--muted);
+}
+
+.deck-title {
+font-weight: 700;
+color: var(--accent);
+letter-spacing: 0.02em;
+}
+
+.counter {
+font-variant-numeric: tabular-nums;
+background: var(--surface);
+padding: 8px 20px;
+border-radius: 999px;
+border: 1px solid var(--border);
+color: var(--text);
+font-weight: 600;
+}
+
+/* Main Flashcard Stage */
+.stage {
+flex: 1;
+display: flex;
+align-items: center;
+justify-content: center;
+perspective: 1400px;
+margin: 24px 0;
+}
+
+.card {
+width: 100%;
+max-width: 1100px;
+height: 100%;
+max-height: 540px;
+position: relative;
+cursor: pointer;
+outline: none;
+}
+
+.card-face {
+width: 100%;
+height: 100%;
+border-radius: 28px;
+border: 3px solid var(--border);
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: 48px 64px;
+text-align: center;
+box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+}
+
+.card.is-front .card-face {
+background: var(--surface-front);
+}
+
+.card.is-back .card-face {
+background: var(--surface-back);
+border-color: #14b8a6;
+}
+
+.card:focus .card-face {
+border-color: var(--accent-focus);
+}
+
+.side-badge {
+font-size: 1.15rem;
+text-transform: uppercase;
+letter-spacing: 0.14em;
+color: var(--muted);
+margin-bottom: 24px;
+font-weight: 600;
+}
+
+.is-back .side-badge {
+color: #5eead4;
+}
+
+.main-text {
+font-size: clamp(3rem, 7vw, 6.2rem);
+font-weight: 700;
+line-height: 1.2;
+word-break: break-word;
+}
+
+.is-front .main-text {
+font-family: 'Noto Serif', 'Gentium Plus', 'Palatino Linotype', serif;
+color: #ffffff;
+}
+
+.is-back .main-text {
+font-size: clamp(2.4rem, 5vw, 4.4rem);
+color: #f0fdfa;
+}
+
+.sub-text {
+margin-top: 28px;
+font-size: clamp(1.3rem, 2.2vw, 2rem);
+color: #cbd5e1;
+font-weight: 400;
+}
+
+/* Bottom Controls & Remote Hints */
+.controls {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 16px;
+flex-wrap: wrap;
+}
+
+.btn-group {
+display: flex;
+gap: 14px;
+}
+
+button {
+background: var(--surface);
+color: var(--text);
+border: 2px solid var(--border);
+border-radius: 14px;
+padding: 12px 24px;
+font-size: 1.2rem;
+font-weight: 600;
+cursor: pointer;
+transition: border-color 0.15s, background-color 0.15s, transform 0.1s;
+}
+
+button:hover,
+button:focus {
+outline: none;
+border-color: var(--accent-focus);
+background: #273549;
+transform: translateY(-1px);
+}
+
+.hint-bar {
+font-size: 1.1rem;
+color: var(--muted);
+}
+
+.hint-bar strong {
+color: #e2e8f0;
+}
+
+/* Modal for Loading CSV */
+.modal-backdrop {
+position: fixed;
+inset: 0;
+background: rgba(2, 6, 23, 0.85);
+display: none;
+align-items: center;
+justify-content: center;
+padding: 32px;
+z-index: 100;
+}
+
+.modal-backdrop.open {
+display: flex;
+}
+
+.modal {
+background: var(--surface);
+border: 2px solid var(--border);
+border-radius: 24px;
+padding: 36px 40px;
+width: 100%;
+max-width: 820px;
+box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.modal h2 {
+font-size: 2rem;
+margin-bottom: 12px;
+color: var(--accent);
+}
+
+.modal p {
+font-size: 1.15rem;
+color: #cbd5e1;
+margin-bottom: 20px;
+line-height: 1.5;
+}
+
+.modal input[type="file"] {
+font-size: 1.1rem;
+margin-bottom: 18px;
+color: var(--text);
+display: block;
+}
+
+.modal textarea {
+width: 100%;
+height: 180px;
+background: var(--bg);
+color: var(--text);
+border: 2px solid var(--border);
+border-radius: 14px;
+padding: 16px;
+font-size: 1.1rem;
+font-family: 'Noto Serif', monospace;
+margin-bottom: 20px;
+}
+
+.modal textarea:focus {
+outline: none;
+border-color: var(--accent-focus);
+}
+
+.modal-actions {
+display: flex;
+justify-content: flex-end;
+gap: 14px;
+}
+
+.btn-primary {
+background: #0284c7;
+border-color: #38bdf8;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+background: #0369a1;
+border-color: var(--accent-focus);
+}
+
+.status-msg {
+margin-top: 12px;
+font-size: 1.1rem;
+color: #4ade80;
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+<div class="deck-title" id="deckTitle">Koine Greek Vocabulary</div>
+<div class="counter" id="counter">1 / 6</div>
+</div>
+
+<!-- Main Card -->
+<div class="stage">
+<div class="card is-front" id="card" tabindex="0" role="button" aria-label="Flashcard. Press Select or Enter to flip.">
+<div class="card-face">
+<div class="side-badge" id="sideBadge">Greek</div>
+<div class="main-text" id="mainText">ἀποδίδωμι</div>
+<div class="sub-text" id="subText"></div>
+</div>
+</div>
+</div>
+
+<!-- Controls -->
+<div class="controls">
+<div class="btn-group">
+<button id="prevBtn" tabindex="0">← Prev</button>
+<button id="flipBtn" tabindex="0">Flip</button>
+<button id="nextBtn" tabindex="0">Next →</button>
+<button id="shuffleBtn" tabindex="0">Shuffle</button>
+<button id="csvBtn" tabindex="0">Load CSV</button>
+</div>
+<div class="hint-bar">
+<strong>Remote:</strong> ←/→ Move  |  <strong>Select:</strong> Flip  |  <strong>↑:</strong> Shuffle  |  <strong>↓:</strong> Load CSV
+</div>
+</div>
+
+<!-- CSV Loader Modal -->
+<div class="modal-backdrop" id="csvModal">
+<div class="modal">
+<h2>Load Koine Greek CSV</h2>
+<p>
+Choose a <strong>.csv</strong> file or paste rows below using <code>Greek,English</code> or <code>Greek,English,Notes</code>.
+Your deck is saved automatically in the browser.
+</p>
+<input type="file" id="csvFileInput" accept=".csv,text/csv" />
+<textarea id="csvTextarea" placeholder="λόγος,word / message / reason,NT freq: ~330 ἀγάπη,love,NT freq: ~116 πίστις,faith / trust,NT freq: ~243"></textarea>
+<div class="modal-actions">
+<button id="resetDefaultBtn">Restore Starter Deck</button>
+<button id="closeModalBtn">Cancel</button>
+<button id="applyCsvBtn" class="btn-primary">Load Deck</button>
+</div>
+<div class="status-msg" id="statusMsg"></div>
+</div>
+</div>
+
+<script>
+const STORAGE_KEY = 'koine_greek_firestick_deck_v1';
+
+const DEFAULT_DECK = [
+{ front: 'ἀποδίδωμι', back: 'I give back, repay, render', note: 'Verb' },
+{ front: 'λόγος', back: 'word, message, reason', note: 'Noun (masc.)' },
+{ front: 'ἀγάπη', back: 'love', note: 'Noun (fem.)' },
+{ front: 'πίστις', back: 'faith, trust, faithfulness', note: 'Noun (fem.)' },
+{ front: 'γινώσκω', back: 'I know, come to know, understand', note: 'Verb' },
+{ front: 'καρδία', back: 'heart, inner self', note: 'Noun (fem.)' }
+ ];
+
+let deck = loadSavedDeck();
+let currentIndex = 0;
+let isFlipped = false;
+
+const cardEl = document.getElementById('card');
+const sideBadgeEl = document.getElementById('sideBadge');
+const mainTextEl = document.getElementById('mainText');
+const subTextEl = document.getElementById('subText');
+const counterEl = document.getElementById('counter');
+
+const prevBtn = document.getElementById('prevBtn');
+const flipBtn = document.getElementById('flipBtn');
+const nextBtn = document.getElementById('nextBtn');
+const shuffleBtn = document.getElementById('shuffleBtn');
+const csvBtn = document.getElementById('csvBtn');
+
+const csvModal = document.getElementById('csvModal');
+const csvFileInput = document.getElementById('csvFileInput');
+const csvTextarea = document.getElementById('csvTextarea');
+const closeModalBtn = document.getElementById('closeModalBtn');
+const applyCsvBtn = document.getElementById('applyCsvBtn');
+const resetDefaultBtn = document.getElementById('resetDefaultBtn');
+const statusMsg = document.getElementById('statusMsg');
+
+function loadSavedDeck() {
+try {
+const raw = localStorage.getItem(STORAGE_KEY);
+if (raw) {
+const parsed = JSON.parse(raw);
+if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+}
+} catch (e) {}
+return [...DEFAULT_DECK];
+}
+
+function saveDeck(items) {
+try {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+} catch (e) {}
+}
+
+function renderCard() {
+const item = deck[currentIndex] || DEFAULT_DECK[0];
+cardEl.classList.toggle('is-front', !isFlipped);
+cardEl.classList.toggle('is-back', isFlipped);
+
+if (!isFlipped) {
+sideBadgeEl.textContent = 'Koine Greek';
+mainTextEl.textContent = item.front;
+subTextEl.textContent = '';
+} else {
+sideBadgeEl.textContent = 'Meaning';
+mainTextEl.textContent = item.back;
+subTextEl.textContent = item.note || '';
+}
+
+counterEl.textContent = ${currentIndex + 1} / ${deck.length};
+}
+
+function flipCard() {
+isFlipped = !isFlipped;
+renderCard();
+}
+
+function nextCard() {
+currentIndex = (currentIndex + 1) % deck.length;
+isFlipped = false;
+renderCard();
+}
+
+function prevCard() {
+currentIndex = (currentIndex - 1 + deck.length) % deck.length;
+isFlipped = false;
+renderCard();
+}
+
+function shuffleDeck() {
+for (let i = deck.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+[deck[i], deck[j]] = [deck[j], deck[i]];
+}
+currentIndex = 0;
+isFlipped = false;
+saveDeck(deck);
+renderCard();
+}
+
+function openModal() {
+statusMsg.textContent = '';
+csvModal.classList.add('open');
+csvTextarea.focus();
+}
+
+function closeModal() {
+csvModal.classList.remove('open');
+cardEl.focus();
+}
+
+// Parse CSV supporting quoted fields
+function parseCsvLine(line) {
+const result = [];
+let current = '';
+let inQuotes = false;
+
+for (let i = 0; i < line.length; i++) {
+const ch = line[i];
+if (ch === '"') {
+if (inQuotes && line[i + 1] === '"') {
+current += '"';
+i++;
+} else {
+inQuotes = !inQuotes;
+}
+} else if (ch === ',' && !inQuotes) {
+result.push(current.trim());
+current = '';
+} else {
+current += ch;
+}
+}
+result.push(current.trim());
+return result;
+}
+
+function parseCsvText(text) {
+const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+const parsed = [];
+
+lines.forEach((line, idx) => {
+const cols = parseCsvLine(line);
+if (cols.length < 2) return;
+
+// Skip common header row on line 1
+if (
+idx === 0 &&
+/^(greek|word|front|term)/i.test(cols[0]) &&
+/^(english|meaning|definition|back|gloss)/i.test(cols[1])
+) {
+return;
+}
+
+parsed.push({
+front: cols[0],
+back: cols[1],
+note: cols.slice(2).filter(Boolean).join(' • ')
+});
+});
+
+return parsed;
+}
+
+// Button listeners
+cardEl.addEventListener('click', flipCard);
+flipBtn.addEventListener('click', flipCard);
+nextBtn.addEventListener('click', nextCard);
+prevBtn.addEventListener('click', prevCard);
+shuffleBtn.addEventListener('click', shuffleDeck);
+csvBtn.addEventListener('click', openModal);
+closeModalBtn.addEventListener('click', closeModal);
+
+resetDefaultBtn.addEventListener('click', () => {
+deck = [...DEFAULT_DECK];
+currentIndex = 0;
+isFlipped = false;
+saveDeck(deck);
+renderCard();
+closeModal();
+});
+
+csvFileInput.addEventListener('change', (e) => {
+const file = e.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = (ev) => {
+csvTextarea.value = ev.target.result;
+statusMsg.textContent = Loaded "${file.name}". Click "Load Deck" to apply.;
+};
+reader.readAsText(file, 'UTF-8');
+});
+
+applyCsvBtn.addEventListener('click', () => {
+const items = parseCsvText(csvTextarea.value);
+if (items.length === 0) {
+statusMsg.style.color = '#f87171';
+statusMsg.textContent = 'No valid rows found. Use at least two comma-separated columns: Greek,English';
+return;
+}
+deck = items;
+currentIndex = 0;
+isFlipped = false;
+saveDeck(deck);
+renderCard();
+statusMsg.style.color = '#4ade80';
+closeModal();
+});
+
+// Firestick D-pad & Keyboard Controls
+document.addEventListener('keydown', (e) => {
+const modalOpen = csvModal.classList.contains('open');
+
+if (modalOpen) {
+if (e.key === 'Escape' || e.key === 'Back') {
+e.preventDefault();
+closeModal();
+}
+return;
+}
+
+switch (e.key) {
+case 'ArrowRight':
+e.preventDefault();
+nextCard();
+break;
+case 'ArrowLeft':
+e.preventDefault();
+prevCard();
+break;
+case 'ArrowUp':
+e.preventDefault();
+shuffleDeck();
+break;
+case 'ArrowDown':
+e.preventDefault();
+openModal();
+break;
+case 'Enter':
+case ' ':
+// Let focused buttons trigger themselves naturally
+if (document.activeElement.tagName !== 'BUTTON') {
+e.preventDefault();
+flipCard();
+}
+break;
+}
+});
+
+// Initial render
+renderCard();
+cardEl.focus();
+</script>
+</body>
+</html>
